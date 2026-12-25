@@ -1,0 +1,41 @@
+[package]
+name = "scout"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Deal sourcing on public accounts: from a written thesis to a ranked, explained longlist"
+license = "MIT"
+repository = "https://github.com/cesarsotovalero/scout"
+readme = "README.md"
+keywords = ["private-equity", "finance", "nordic", "ranking", "embeddings"]
+categories = ["finance", "command-line-utilities"]
+publish = false
+
+[dependencies]
+anyhow = "1"
+axum = "0.8.9"
+csv = "1"
+clap = { version = "4", features = ["derive", "env"] }
+jiff = { version = "1", features = ["serde"] }
+nordfilings = { git = "https://github.com/cesarsotovalero/nordfilings", rev = "916113b0e66032699025368fe899b0b4eda2e8b7" }
+reqwest = { version = "0.13.5", features = ["json"] }
+rusqlite = { version = "0.44.0", features = ["bundled", "jiff"] }
+serde = { version = "1.0.230", features = ["derive"] }
+# A small model does better if it writes the fields in the order of the schema.
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha2 = "0.11.3"
+tokio = { version = "1.55.0", features = ["macros", "net", "rt-multi-thread", "signal"] }
+tower-http = { version = "0.7.1", features = ["fs", "compression-gzip", "trace"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+
+[dev-dependencies]
+tempfile = "3"
+toml = "1.2.3"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[profile.release]
+lto = "thin"
+strip = true
