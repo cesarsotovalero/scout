@@ -1,8 +1,9 @@
 name: Release
 
+# Publish a release on GitHub with a new tag such as v0.1.0. This adds the programs and the Docker image to it.
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -47,7 +48,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     permissions:
-      contents: write # create the release
+      contents: write # add files to the release
       packages: write # push the image
       id-token: write # sign the provenance
       attestations: write
@@ -81,6 +82,6 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-      - run: gh release create "$GITHUB_REF_NAME" release/*.tar.gz --generate-notes --verify-tag
+      - run: gh release upload "$GITHUB_REF_NAME" release/*.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
