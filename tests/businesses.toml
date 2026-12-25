@@ -1,0 +1,19 @@
+# Kinds of business that have their own industry code (SN 2025), so the register itself says which companies are right.
+
+[codes]
+"43.22" = "Plumbing, heating and ventilation installers"
+"86.23" = "Dental clinics"
+"49.41" = "Road haulage"
+"69.2" = "Accounting and audit firms"
+"10.71" = "Bakeries"
+"75" = "Veterinary clinics"
+"03.2" = "Fish farming"
+"55.1" = "Hotels"
+"80" = "Security guards and alarm services"
+"81.2" = "Cleaning companies"
+"71.11" = "Architects"
+"78.2" = "Temporary staffing agencies"
+"30.1" = "Shipbuilding"
+"43.21" = "Electricians"
+"43.41" = "Roofers"
+"93.13" = "Fitness centres"

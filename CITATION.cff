@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: If you use this software or its list of deals, please cite it.
+type: software
+title: "Scout: from an investment thesis to a ranked longlist of private companies, tested on past buyouts"
+authors:
+  - family-names: Soto Valero
+    given-names: César
+license: MIT
+repository-code: https://github.com/cesarsotovalero/scout
+keywords:
+  - private equity
+  - deal sourcing
+  - backtesting
+  - semantic search
+  - Norway
+  - Rust

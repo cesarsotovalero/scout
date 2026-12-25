@@ -1,0 +1,110 @@
+# Investment theses and how a careful reader would turn them into a screen.
+# `sectors` lists the ones that must be there. The reader may add others.
+# `by_hand` is the number of conditions that public accounts can't answer.
+
+[[thesis]]
+text = "Plumbing, heating and ventilation installers in Western Norway with sales of 50 to 500 million kroner, profitable and family-owned."
+sectors = ["building_services"]
+counties = ["Rogaland", "Vestland", "Møre og Romsdal"]
+ranges = { revenue = { min = 50, max = 500 }, margin = { min = 0 } }
+by_hand = 1
+
+[[thesis]]
+text = "Software companies for the public sector or for health care, growing more than 15% a year."
+sectors = ["software"]
+ranges = { growth = { min = 15 } }
+
+[[thesis]]
+text = "Suppliers of equipment to fish farms, with an operating margin above 10% and at least 100 million kroner in revenue."
+sectors = ["machinery"]
+ranges = { margin = { min = 10 }, revenue = { min = 100 } }
+
+[[thesis]]
+text = "We want to build a Nordic group of dental clinics. Clinics in and around Oslo first, between 20 and 100 employees."
+sectors = ["health"]
+counties = ["Oslo", "Akershus"]
+ranges = { employees = { min = 20, max = 100 } }
+
+[[thesis]]
+text = "Accounting firms with recurring revenue, less than NOK 200m in sales."
+sectors = ["professional_services"]
+ranges = { revenue = { max = 200 } }
+by_hand = 1
+
+[[thesis]]
+text = "Industrial companies with revenue between 0.5 and 2 billion kroner and an equity ratio of at least 30%."
+ranges = { revenue = { min = 500, max = 2000 }, equity_ratio = { min = 30 } }
+
+[[thesis]]
+text = "Waste collection and recycling businesses."
+sectors = ["energy_and_waste"]
+ranges = {}
+
+[[thesis]]
+text = "Founder-led bakeries and food producers in Trøndelag older than 20 years."
+sectors = ["food"]
+counties = ["Trøndelag"]
+ranges = { age = { min = 20 } }
+by_hand = 1
+
+[[thesis]]
+text = "Asset-light business services with fixed assets below 10% of revenue and a return on capital above 25%."
+sectors = ["business_services"]
+ranges = { asset_intensity = { max = 10 }, return_on_capital = { min = 25 } }
+
+[[thesis]]
+text = "Rørleggere og elektrikere i Rogaland med omsetning på 30 til 150 millioner kroner."
+sectors = ["building_services"]
+counties = ["Rogaland"]
+ranges = { revenue = { min = 30, max = 150 } }
+
+[[thesis]]
+text = "Bolag som säljer reservdelar till fartyg, omsättning över 80 miljoner och rörelsemarginal över 8 procent."
+ranges = { revenue = { min = 80 }, margin = { min = 8 } }
+
+[[thesis]]
+text = "Fast growing cybersecurity consultancies with a strong management team."
+sectors = ["software"]
+ranges = { growth = { min = 0 } }
+by_hand = 1
+
+[[thesis]]
+text = "Kindergartens. No more than 60 employees."
+sectors = ["education"]
+ranges = { employees = { max = 60 } }
+
+[[thesis]]
+text = "Turnaround cases in retail: the operating margin fell by more than 5 percentage points and is now negative."
+sectors = ["retail"]
+ranges = { margin = { max = 0 }, margin_change = { max = -5 } }
+
+[[thesis]]
+text = "Trucking and warehousing companies in Østfold, Vestfold or Telemark with 100 to 400 million in revenue and EBITDA above 20 million."
+sectors = ["transport"]
+counties = ["Østfold", "Vestfold", "Telemark"]
+ranges = { revenue = { min = 100, max = 400 } }
+by_hand = 1
+
+[[thesis]]
+text = "Any company in Northern Norway with more than 1,500 million kroner in sales."
+counties = ["Nordland", "Troms", "Finnmark"]
+ranges = { revenue = { min = 1500 } }
+
+[[thesis]]
+text = "Cash-rich companies: cash of at least 40% of total assets, growing, with an operating margin of 15% or better."
+ranges = { cash_share = { min = 40 }, growth = { min = 0 }, margin = { min = 15 } }
+
+[[thesis]]
+text = "Producers of outdoor clothing and sports equipment, founded less than 15 years ago."
+sectors = ["consumer_goods"]
+ranges = { age = { max = 15 } }
+
+[[thesis]]
+text = "Veterinary clinics and pet care chains. We don't mind small ones."
+sectors = ["health"]
+
+[[thesis]]
+text = "Fire safety and security installers with low customer concentration and service contracts, sales of 75 to 300 million."
+sectors = ["building_services"]
+ranges = { revenue = { min = 75, max = 300 } }
+by_hand = 2
