@@ -10,6 +10,7 @@ flowchart LR
     register["Company register<br/>who, where, what"] --> sync["scout sync"]
     accounts["Register of accounts"] --> nordfilings["nordfilings<br/>map and check"] --> sync
     sync --> db[("SQLite")]
+    files["Swedish files<br/>that you downloaded"] --> sweden["scout sync-sweden"] --> db
     db --> embed["scout embed"] <--> model["Model server<br/>on your computer"]
     embed --> db
     db --> app["app.rs<br/>all companies in memory"]
@@ -21,7 +22,8 @@ flowchart LR
 
 | Module | Job |
 | --- | --- |
-| `register.rs` | Downloads the companies: name, industry, purpose, place, employees |
+| `register.rs` | Downloads the Norwegian companies: name, industry, purpose, place, employees |
+| `sweden.rs` | Reads the Swedish companies and their annual reports from downloaded files |
 | `universe.rs` | Loads companies and accounts. The only way to the accounts is through a day |
 | `sector.rs` | 23 sectors from the industry codes |
 | `rank.rs` | The nine measures and the scorecard |
@@ -44,7 +46,7 @@ sequenceDiagram
     participant Model as Model server
     You->>Scout: Installers in Western Norway, sales of 50 to 500 million, profitable, family-owned
     Scout->>Model: the thesis, and the form of the answer
-    Model-->>Scout: business, sectors, counties, limits with the words behind them, the rest
+    Model-->>Scout: business, sectors, places, limits with the words behind them, the rest
     Scout->>Scout: keep a limit only if its number is in the thesis
     Scout->>Model: the business, as text
     Model-->>Scout: a vector
@@ -66,8 +68,9 @@ be tested, and its reasons are exact.
 
 **The search by business looks twice.** A thesis has a few words, often in English. The companies describe themselves in
 whole Norwegian sentences. So Scout first finds the ten companies closest to your words, and then searches again for a mix of
-your words and these ten. That finds more than one look, and more than letting the model translate the words.
-[The numbers](#tests-with-a-model).
+your words and these ten. That finds more than one look, and more than letting the model translate the words. Each country
+gets its own second look. With one for both, the ten were all Norwegian, and most of the right Swedish companies were
+missing. [The numbers](#tests-with-a-model).
 
 **Vectors are compared one by one.** There are 17,000 of them, and comparing them all takes a few milliseconds. A
 vector database would be one more service to run, for no gain.
@@ -81,7 +84,7 @@ vector database would be one more service to run, for no gain.
 
 | Request | Answer |
 | --- | --- |
-| `GET /api/about` | Date of the ranking, measures, sectors, counties |
+| `GET /api/about` | Date of the ranking, measures, sectors, places |
 | `POST /api/thesis` `{"text": "…"}` | The screen, what to check by hand, and what was left out |
 | `POST /api/longlist` with a screen | Companies that meet it, best ranked first, with reasons |
 | `GET /api/companies?q=…` | Companies by part of a name or number |
@@ -95,7 +98,7 @@ A screen:
 {
   "about": "plumbing, heating and ventilation installers",
   "sectors": ["building_services"],
-  "counties": ["11", "46", "15"],
+  "places": ["NO-11", "NO-46", "NO-15"],
   "ranges": { "revenue": { "min": 50, "max": 500 }, "margin": { "min": 0 } }
 }
 ```
@@ -112,22 +115,23 @@ network.
 
 Two tests need a model server, so they run on request. [CONTRIBUTING.md](../CONTRIBUTING.md#commands) has the commands.
 
-**Reading a thesis.** [`tests/theses.toml`](../tests/theses.toml) has 20 theses in English, Norwegian and Swedish, with the
-conditions that a careful reader would set. Ministral 3 3B, the default model, needs 14 seconds for each on four processor
+**Reading a thesis.** [`tests/theses.toml`](../tests/theses.toml) has 24 theses in English, Norwegian and Swedish, with the
+conditions that a careful reader would set. Ministral 3 3B, the default model, needs 12 seconds for each on four processor
 cores without a graphics card:
 
 | Condition | Right in |
 | --- | --- |
-| Counties | 20 of 20 |
-| Sectors | 18 of 20 |
-| Limits | 17 of 20 |
-| Conditions to check by hand | 18 of 20 |
-| Counties, sectors and limits, all three | 15 of 20 |
+| Places | 22 of 24 |
+| Sectors | 22 of 24 |
+| Limits | 22 of 24 |
+| Conditions to check by hand | 23 of 24 |
+| Places, sectors and limits, all three | 18 of 24 |
 
-No limit was made up. These are the five theses with a mistake: suppliers of equipment to fish farms became the sector
-*Farming and seafood*, Norwegian plumbers and electricians became *Repair and personal services*, and "fast growing",
-"growing" and "is now negative" did not become limits. A wrong sector makes the longlist short or empty, so look at the
-conditions before you use the list.
+No limit was made up. These are the six theses with a mistake: suppliers of equipment to fish farms became the sector
+*Farming and seafood*, Norwegian plumbers and electricians became *Construction* and *Repair and personal services*, "in and
+around Oslo" became Oslo without Akershus, a thesis in Swedish that names no place became Sweden, and "fast growing" and "is
+now negative" did not become limits. A wrong sector makes the longlist short or empty, so look at the conditions before you
+use the list.
 
 The test does not check the words for the business. The model sometimes writes some where the thesis names no business, such as
 "cash-rich companies". Empty the field then.
@@ -135,13 +139,14 @@ The test does not check the words for the business. The model sometimes writes s
 **Finding a business.** [`tests/businesses.toml`](../tests/businesses.toml) has 16 kinds of business that have their own
 industry code, in a few English words. The search does not see the code, so the code tells if a company found is right:
 
-| | Search once | Search twice |
-| --- | --- | --- |
-| Average precision, 1 is best | 0.70 | 0.76 |
-| Companies on the list that have the code | 78% | 77% |
-| Companies with the code that are on the list | 50% | 75% |
+| | Norway, once | Norway, twice | Sweden, once | Sweden, twice |
+| --- | --- | --- | --- | --- |
+| Average precision, 1 is best | 0.70 | 0.76 | 0.62 | 0.71 |
+| Companies on the list that have the code | 79% | 79% | 70% | 64% |
+| Companies with the code that are on the list | 48% | 74% | 27% | 69% |
 
-The worst are roofers, where the search finds other building trades.
+Norway is all 17,333 companies. For Sweden, the test used 3,470 companies drawn from the whole register: 2,600 at random, and
+up to 60 of each of the 16 kinds. The worst are roofers, where the search finds other building trades.
 
 Both sets are small, and the instructions for the model, the ten companies and the limit for the list were chosen by looking at
 them. Expect somewhat worse results with your own thesis.

@@ -6,7 +6,7 @@ import { Conditions } from './Conditions'
 import { Field } from './Field'
 import { Rows } from './Rows'
 
-const EMPTY: Screen = { about: '', sectors: [], counties: [], ranges: {} }
+const EMPTY: Screen = { about: '', sectors: [], places: [], ranges: {} }
 
 const EXAMPLES = [
   'Plumbing, heating and ventilation installers in Western Norway with sales of 50 to 500 million kroner, profitable and family-owned.',

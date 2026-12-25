@@ -61,7 +61,8 @@ function App() {
       <footer>
         <p>
           Contains data under the <a href="https://data.norge.no/nlod/no">Norwegian Licence for Open Government Data</a>,
-          distributed by the <a href="https://www.brreg.no">Brønnøysund Register Centre</a>. For research and education.
+          distributed by the <a href="https://www.brreg.no">Brønnøysund Register Centre</a>, and open data of{' '}
+          <a href="https://bolagsverket.se">Bolagsverket</a> and <a href="https://www.scb.se">Statistics Sweden</a>. For research and education.
           Not investment advice.
         </p>
       </footer>

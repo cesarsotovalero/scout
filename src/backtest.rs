@@ -66,7 +66,8 @@ impl<'a> Sample<'a> {
             snapshots: Vec::new(),
             bought: Vec::new(),
         };
-        for company in companies {
+        // The deals are Norwegian, so a Swedish company that was bought would count as one that was not.
+        for company in companies.iter().filter(|c| c.country() == "NO") {
             let Some(s) = snapshot(company, window.as_of) else {
                 continue;
             };

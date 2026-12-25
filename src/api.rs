@@ -18,7 +18,7 @@ use tower_http::trace::TraceLayer;
 use crate::app::App;
 use crate::model::Client;
 use crate::rank::MEASURES;
-use crate::screen::{self, COUNTIES, Screen};
+use crate::screen::{self, PLACES, Screen};
 use crate::sector::Sector;
 use crate::vectors;
 
@@ -85,7 +85,7 @@ async fn about(State(s): Scout) -> Json<Value> {
         "embedded": s.app.embedded(),
         "measures": MEASURES,
         "sectors": Sector::ALL.iter().map(|x| json!({ "id": x, "label": x.label() })).collect::<Vec<_>>(),
-        "counties": COUNTIES.iter().map(|(id, label)| json!({ "id": id, "label": label })).collect::<Vec<_>>(),
+        "places": PLACES.iter().map(|(id, label)| json!({ "id": id, "label": label })).collect::<Vec<_>>(),
     }))
 }
 

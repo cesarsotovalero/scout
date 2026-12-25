@@ -20,6 +20,7 @@ pub struct Company {
     pub sector: Sector,
     pub activity: String,
     pub municipality: Option<String>,
+    /// Country and county, as in `NO-46` and `SE-O`.
     pub county: Option<String>,
     pub website: Option<String>,
     /// Today's number, so it is shown but never used to rank.
@@ -66,6 +67,11 @@ pub fn days_between(from: Date, to: Date) -> i32 {
 }
 
 impl Company {
+    /// `NO` or `SE`.
+    pub fn country(&self) -> &str {
+        &self.id[..2]
+    }
+
     /// The accounts that had been filed by this day, newest first.
     pub fn known(&self, as_of: Date) -> Vec<&Year> {
         let mut years: Vec<&Year> = self.years.iter().filter(|y| y.known_on <= as_of).collect();
@@ -105,6 +111,7 @@ pub fn load(database: &Path) -> Result<Vec<Company>> {
     )?;
     let companies = query.query_map([], |r| {
         let id: String = r.get(0)?;
+        let country = id[..2].to_owned();
         let industry: String = r.get(2)?;
         Ok(Company {
             years: years.remove(&id).unwrap_or_default(),
@@ -115,7 +122,7 @@ pub fn load(database: &Path) -> Result<Vec<Company>> {
             industry_name: r.get(3)?,
             activity: r.get(4)?,
             municipality: r.get(5)?,
-            county: r.get(6)?,
+            county: r.get::<_, Option<String>>(6)?.map(|c| format!("{country}-{c}")),
             website: r.get(7)?,
             employees: r.get(8)?,
             founded: r.get(9)?,
@@ -124,9 +131,11 @@ pub fn load(database: &Path) -> Result<Vec<Company>> {
     Ok(companies.collect::<Result<_, _>>()?)
 }
 
+/// A Swedish report also has numbers of the years before. They count from the day of the report, and only
+/// until the report of the year itself is there.
 fn load_years(db: &Connection) -> Result<HashMap<String, Vec<Year>>> {
     let mut query = db.prepare(
-        "SELECT f.company_id, MAX(v.period_start), f.period_end, f.known_on, f.currency, f.scope = 'group',
+        "SELECT f.company_id, MAX(v.period_start), v.period_end, f.known_on, f.currency, f.scope = 'group',
                 MAX(v.amount) FILTER (WHERE v.item = 'operating_income'),
                 MAX(v.amount) FILTER (WHERE v.item = 'operating_profit'),
                 MAX(v.amount) FILTER (WHERE v.item = 'net_profit'),
@@ -135,11 +144,13 @@ fn load_years(db: &Connection) -> Result<HashMap<String, Vec<Year>>> {
                 MAX(v.amount) FILTER (WHERE v.item = 'current_liabilities'),
                 MAX(v.amount) FILTER (WHERE v.item = 'cash'),
                 MAX(v.amount) FILTER (WHERE v.item = 'total_equity'),
-                (SELECT COUNT(*) FROM check_result c WHERE c.filing_id = f.id AND NOT c.passed),
+                (SELECT COUNT(*) FROM check_result c
+                 WHERE c.filing_id = f.id AND c.period_end = v.period_end AND NOT c.passed),
                 f.report_url
-         FROM filing f JOIN value v ON v.filing_id = f.id AND v.period_end = f.period_end
+         FROM filing f JOIN value v ON v.filing_id = f.id
          WHERE f.currency IS NOT NULL
-         GROUP BY f.id ORDER BY f.period_end, f.known_on, f.id",
+         GROUP BY f.id, v.period_end
+         ORDER BY v.period_end, v.period_end = f.period_end, f.known_on, f.id",
     )?;
     let mut rows = query.query([])?;
     let mut years: HashMap<String, Vec<Year>> = HashMap::new();

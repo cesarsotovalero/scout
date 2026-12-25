@@ -42,11 +42,11 @@ export function day(iso: string): string {
   })
 }
 
-/** Registered names are in capitals. */
+/** The Norwegian register has all names in capitals. The Swedish one keeps them as the company writes them. */
 export function companyName(name: string): string {
   const small = new Set(['og', 'i', 'på', 'av', 'for', 'the', 'of', 'and'])
   const asIs = new Set(['AS', 'ASA', 'SA', 'NUF', 'IT', 'II', 'III'])
-  if (name !== name.toUpperCase()) return name
+  if (name !== name.toUpperCase() || / AB( |$)/.test(name)) return name
   return name
     .split(' ')
     .map((word, i) => {

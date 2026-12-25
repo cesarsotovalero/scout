@@ -21,6 +21,7 @@ test('names in capitals become readable', () => {
   expect(companyName('NOR-TEKSTIL VVS AS')).toBe('Nor-Tekstil VVS AS')
   expect(companyName('HGN ELEKTRO AS')).toBe('HGN Elektro AS')
   expect(companyName('eSmart Systems AS')).toBe('eSmart Systems AS')
+  expect(companyName('NPI 2 AB')).toBe('NPI 2 AB')
 })
 
 test('only web addresses become links', () => {

@@ -1,4 +1,5 @@
-//! Sectors an investor would name, from the Norwegian industry codes (SN 2025, the same as NACE 2.1).
+//! Sectors an investor would name, from the industry codes of Norway (SN 2025) and Sweden (SNI 2025). Their first four
+//! digits are those of NACE 2.1.
 
 use serde::{Deserialize, Serialize};
 

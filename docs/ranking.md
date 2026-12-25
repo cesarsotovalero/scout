@@ -11,6 +11,10 @@ the only way to the accounts in the code is through a day: `Company::known(as_of
 The Norwegian register shows the year in which accounts were filed, not the day. Scout counts them as known on
 31 December of that year, so it never uses accounts too early.
 
+This page is about Norway. Swedish companies get their rank from the same scorecard, but they are in neither the learning
+nor the test, because the deals are Norwegian. A Swedish report counts as known from the day it was added to a weekly file. It
+also has the numbers of the year before, and Scout uses them until the report of that year itself is there.
+
 | | Ranked as of | Deals watched | Companies ranked | Deals ranked |
 | --- | --- | --- | ---: | ---: |
 | Learn | 31 December 2024 | 2025 | 5,320 | 29 |

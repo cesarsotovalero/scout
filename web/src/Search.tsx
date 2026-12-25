@@ -12,7 +12,7 @@ export function Search() {
       <h1>Companies named “{q}”</h1>
       {error && <p className="problem">{error}</p>}
       {data?.length === 0 && (
-        <p>No company has this name or number. Scout knows Norwegian limited companies with 20 or more employees.</p>
+        <p>No company has this name or number. Scout knows the limited companies of Norway with 20 or more employees, and the Swedish ones that you loaded.</p>
       )}
       {data && data.length > 0 && <Rows rows={data} />}
     </>

@@ -11,23 +11,46 @@ use crate::rank::{MEASURES, Snapshot};
 use crate::sector::Sector;
 use crate::universe::Company;
 
-/// County numbers since 2024, in the order they are shown.
-pub const COUNTIES: [(&str, &str); 15] = [
-    ("03", "Oslo"),
-    ("32", "Akershus"),
-    ("31", "Østfold"),
-    ("33", "Buskerud"),
-    ("34", "Innlandet"),
-    ("39", "Vestfold"),
-    ("40", "Telemark"),
-    ("42", "Agder"),
-    ("11", "Rogaland"),
-    ("46", "Vestland"),
-    ("15", "Møre og Romsdal"),
-    ("50", "Trøndelag"),
-    ("18", "Nordland"),
-    ("55", "Troms"),
-    ("56", "Finnmark"),
+/// Countries and their counties, in the order they are shown. The codes are those of ISO 3166-2.
+pub const PLACES: [(&str, &str); 38] = [
+    ("NO", "Norway"),
+    ("NO-03", "Oslo"),
+    ("NO-32", "Akershus"),
+    ("NO-31", "Østfold"),
+    ("NO-33", "Buskerud"),
+    ("NO-34", "Innlandet"),
+    ("NO-39", "Vestfold"),
+    ("NO-40", "Telemark"),
+    ("NO-42", "Agder"),
+    ("NO-11", "Rogaland"),
+    ("NO-46", "Vestland"),
+    ("NO-15", "Møre og Romsdal"),
+    ("NO-50", "Trøndelag"),
+    ("NO-18", "Nordland"),
+    ("NO-55", "Troms"),
+    ("NO-56", "Finnmark"),
+    ("SE", "Sweden"),
+    ("SE-AB", "Stockholm"),
+    ("SE-C", "Uppsala"),
+    ("SE-D", "Södermanland"),
+    ("SE-E", "Östergötland"),
+    ("SE-F", "Jönköping"),
+    ("SE-G", "Kronoberg"),
+    ("SE-H", "Kalmar"),
+    ("SE-I", "Gotland"),
+    ("SE-K", "Blekinge"),
+    ("SE-M", "Skåne"),
+    ("SE-N", "Halland"),
+    ("SE-O", "Västra Götaland"),
+    ("SE-S", "Värmland"),
+    ("SE-T", "Örebro"),
+    ("SE-U", "Västmanland"),
+    ("SE-W", "Dalarna"),
+    ("SE-X", "Gävleborg"),
+    ("SE-Y", "Västernorrland"),
+    ("SE-Z", "Jämtland"),
+    ("SE-AC", "Västerbotten"),
+    ("SE-BD", "Norrbotten"),
 ];
 
 /// Range of today's number of employees. The measures of the ranking are the other ranges.
@@ -40,8 +63,8 @@ pub struct Screen {
     pub about: String,
     /// Any of these. Empty means all.
     pub sectors: Vec<Sector>,
-    /// Any of these county numbers. Empty means all.
-    pub counties: Vec<String>,
+    /// Any of these countries and counties, by their code in `PLACES`. Empty means all.
+    pub places: Vec<String>,
     /// By measure id, or `employees`.
     pub ranges: BTreeMap<String, Range>,
 }
@@ -67,8 +90,11 @@ impl Screen {
     /// Whether a company meets every condition except `about`. A missing number does not meet a range.
     pub fn admits(&self, company: &Company, snapshot: &Snapshot) -> bool {
         (self.sectors.is_empty() || self.sectors.contains(&company.sector))
-            && (self.counties.is_empty()
-                || company.county.as_ref().is_some_and(|c| self.counties.contains(c)))
+            && (self.places.is_empty()
+                || self
+                    .places
+                    .iter()
+                    .any(|p| p == company.country() || company.county.as_ref() == Some(p)))
             && self
                 .ranges
                 .iter()
@@ -94,7 +120,7 @@ pub struct Reading {
 }
 
 const TASK: &str = "\
-You turn the investment thesis of a private equity investor into a screen over Norwegian companies.
+You turn the investment thesis of a private equity investor into a screen over Norwegian and Swedish companies.
 
 Fields:
 - about: what the companies do, as a short plain phrase in the language of the thesis. Only the business itself, \
@@ -102,8 +128,9 @@ without size, place, quality or ownership. Empty if the thesis names no kind of 
 - sectors: every sector in which such companies can be registered, each once. Usually one or two. It is what the \
 companies do themselves, not what their customers do: a maker of machines for farms is machinery, and one that sells them \
 is wholesale. Empty if the thesis names no kind of business.
-- counties: only if the thesis names a place. A region means all its counties. Western Norway is Rogaland, Vestland \
-and Møre og Romsdal. Northern Norway is Nordland, Troms and Finnmark.
+- places: only if the thesis names a place. A country is Norway or Sweden, also in words such as Swedish. A city means its \
+county. A region means all its counties: Western Norway is Rogaland, Vestland and Møre og Romsdal, Northern Norway is \
+Nordland, Troms and Finnmark, and the region around Oslo is Oslo and Akershus.
 - limits: one entry for each size, growth, margin, age or other number that the thesis asks for. Empty if there is none. \
 Never invent a number.
   - condition: the words of the thesis that state the limit, with the number, copied exactly.
@@ -111,7 +138,7 @@ Never invent a number.
   - min: the number after \"more than\", \"at least\", \"above\" or \"from\". Otherwise null.
   - max: the number after \"less than\", \"at most\", \"below\" or \"to\". Otherwise null.
 The measures are:
-  - revenue: in millions of kroner. One billion is 1000.
+  - revenue: in millions of kroner or kronor. One billion is 1000.
   - margin: operating margin (EBIT margin) in percent. \"Profitable\" is a min of 0 and no max.
   - growth: yearly growth of revenue in percent. \"Growing\" is a min of 0 and no max.
   - margin_change: change of the operating margin in percentage points.
@@ -127,7 +154,7 @@ none. Examples: family-owned, recurring revenue, EBITDA above 20 million, strong
 Example. Thesis: \"Family-owned hair salons in Innlandet, profitable, with sales above 40 million and fewer than 90 \
 employees.\"
 Answer: {\"about\": \"hair salons\", \"sectors\": [\"repair\"], \
-\"counties\": [\"Innlandet\"], \"limits\": [{\"condition\": \"profitable\", \"measure\": \"margin\", \"min\": 0, \"max\": null}, \
+\"places\": [\"Innlandet\"], \"limits\": [{\"condition\": \"profitable\", \"measure\": \"margin\", \"min\": 0, \"max\": null}, \
 {\"condition\": \"sales above 40 million\", \"measure\": \"revenue\", \"min\": 40, \"max\": null}, {\"condition\": \"fewer than \
 90 employees\", \"measure\": \"employees\", \"min\": null, \"max\": 90}], \"not_covered\": [\"Family-owned\"]}";
 
@@ -155,7 +182,7 @@ pub async fn read(client: &Client, thesis: &str) -> Result<Reading> {
 struct Answer {
     about: String,
     sectors: Vec<Sector>,
-    counties: Vec<String>,
+    places: Vec<String>,
     limits: Vec<Limit>,
     not_covered: Vec<String>,
 }
@@ -174,16 +201,16 @@ fn range_ids() -> impl Iterator<Item = &'static str> {
 
 /// The limits on the length stop a small model that repeats itself.
 fn schema() -> Value {
-    let counties: Vec<&str> = COUNTIES.iter().map(|(_, name)| *name).collect();
+    let places: Vec<&str> = PLACES.iter().map(|(_, name)| *name).collect();
     let one_of = |names: Value| json!({ "type": "string", "enum": names });
     json!({
         "type": "object",
-        "required": ["about", "sectors", "counties", "limits", "not_covered"],
+        "required": ["about", "sectors", "places", "limits", "not_covered"],
         "additionalProperties": false,
         "properties": {
             "about": { "type": "string" },
             "sectors": { "type": "array", "maxItems": 6, "items": one_of(json!(Sector::ALL)) },
-            "counties": { "type": "array", "maxItems": COUNTIES.len(), "items": one_of(json!(counties)) },
+            "places": { "type": "array", "maxItems": PLACES.len(), "items": one_of(json!(places)) },
             "limits": { "type": "array", "maxItems": 8, "items": {
                 "type": "object",
                 "required": ["condition", "measure", "min", "max"],
@@ -212,11 +239,20 @@ fn check(answer: Answer, thesis: &str) -> Reading {
     reading.screen.sectors = answer.sectors;
     reading.screen.sectors.sort();
     reading.screen.sectors.dedup();
-    reading.screen.counties = COUNTIES
-        .iter()
-        .filter(|(_, name)| answer.counties.iter().any(|c| c == name))
-        .map(|(number, _)| (*number).to_owned())
+    let named = || {
+        PLACES
+            .iter()
+            .filter(|(_, name)| answer.places.iter().any(|p| p == name))
+    };
+    // Models like to add the country to its counties, which would undo them.
+    let is_narrower = |country: &str| named().any(|(id, _)| id.len() > 2 && id.starts_with(country));
+    reading.screen.places = named()
+        .filter(|(id, _)| id.len() > 2 || !is_narrower(id))
+        .map(|(id, _)| (*id).to_owned())
         .collect();
+    if reading.screen.places == ["NO", "SE"] {
+        reading.screen.places.clear();
+    }
     for limit in answer.limits {
         // Investors often ask for EBITDA. The register doesn't have it, and a model likes to offer another number.
         if limit.condition.to_lowercase().contains("ebitda") {
@@ -306,7 +342,9 @@ mod tests {
         let answer = Answer {
             about: " heating ".into(),
             sectors: vec![Sector::Wholesale, Sector::BuildingServices, Sector::Wholesale],
-            counties: vec!["Vestland".into(), "Rogaland".into()],
+            places: ["Sweden", "Vestland", "Norway", "Rogaland"]
+                .map(String::from)
+                .into(),
             limits: vec![
                 limit("profitable", "margin", Some(0.0), None),
                 limit("sales of  100 million", "revenue", Some(100.0), None),
@@ -332,7 +370,7 @@ mod tests {
         );
         assert_eq!(reading.not_covered, ["Family-owned", "EBITDA over 20 million"]);
         assert_eq!(reading.dropped, ["growth 15", "age 0", "equity_ratio 30"]);
-        assert_eq!(reading.screen.counties, ["11", "46"]);
+        assert_eq!(reading.screen.places, ["NO-11", "NO-46", "SE"]);
         assert_eq!(
             reading.screen.sectors,
             [Sector::BuildingServices, Sector::Wholesale]
@@ -386,5 +424,25 @@ mod tests {
         assert!(!screen("growth").admits(&company, &snapshot));
         assert!(!screen("employees").admits(&company, &snapshot));
         assert!(!screen("unknown").admits(&company, &snapshot));
+    }
+
+    #[test]
+    fn a_place_is_a_country_or_a_county() {
+        let mut company = Company::example("SE-556000-0001", "43.221", vec![]);
+        company.county = Some("SE-O".into());
+        let snapshot = Snapshot {
+            sector: company.sector,
+            measures: [None; MEASURES.len()],
+        };
+        let admits = |places: &[&str]| {
+            let places = places.iter().map(|p| (*p).to_owned()).collect();
+            let screen = Screen {
+                places,
+                ..Screen::default()
+            };
+            screen.admits(&company, &snapshot)
+        };
+        assert!(admits(&[]) && admits(&["SE"]) && admits(&["NO", "SE-O"]));
+        assert!(!admits(&["NO", "SE-M"]));
     }
 }

@@ -17,7 +17,7 @@ use crate::universe::{self, Company, Year};
 use crate::vectors::{self, similarity};
 
 /// A company does what the thesis describes if it is at least this close, compared with the closest of all
-/// companies. `tests/businesses.rs` measures what this finds.
+/// companies in both countries. `tests/businesses.rs` measures what this finds.
 pub const CLOSE: f32 = 0.85;
 /// Longest list sent to the interface.
 const LONGEST: usize = 200;
@@ -152,8 +152,16 @@ impl App {
     /// All companies that meet the conditions and do what the thesis describes, best ranked first.
     /// `about` is the vector of `screen.about`, if the thesis names a kind of business.
     pub fn longlist(&self, screen: &Screen, about: Option<&[f32]>) -> Longlist<'_> {
-        let vectors = || self.ranked.iter().filter_map(|r| r.vector.as_deref());
-        let fits = about.map(|about| self.fits(&vectors::refine(about, vectors()), None));
+        // Texts in one language are closer to each other, so each country gets a search of its own.
+        // Otherwise the closest are all Norwegian, and the Swedish companies that do the same fall behind.
+        let country = |r: &Ranked| self.companies[r.company].country();
+        let fits = about.map(|about| {
+            let refined = ["NO", "SE"].map(|c| {
+                let its_own = self.ranked.iter().filter(|r| country(r) == c);
+                vectors::refine(about, its_own.filter_map(|r| r.vector.as_deref()))
+            });
+            self.fits(|r| &refined[usize::from(country(r) == "SE")], None)
+        });
         let fit = |at: usize| fits.as_ref().and_then(|fits| fits[at]);
         let mut places: Vec<usize> = (0..self.ranked.len())
             .filter(|&at| {
@@ -191,7 +199,7 @@ impl App {
         };
         let sector = |at: usize| self.ranked[at].snapshot.sector;
         let mut others: Vec<(usize, f32)> = self
-            .fits(vector, Some(own))
+            .fits(|_| vector, Some(own))
             .into_iter()
             .enumerate()
             .filter_map(|(at, fit)| Some((at, fit?)))
@@ -207,12 +215,12 @@ impl App {
         )
     }
 
-    /// How close the business of each company is to a vector. `None` if it does something else.
+    /// How close the business of each company is to the vector chosen for it. `None` if it does something else.
     /// `own` is a company that is not compared with itself.
-    fn fits(&self, to: &[f32], own: Option<usize>) -> Vec<Option<f32>> {
+    fn fits<'a>(&self, to: impl Fn(&Ranked) -> &'a [f32], own: Option<usize>) -> Vec<Option<f32>> {
         let fit = |(at, r): (usize, &Ranked)| {
             let vector = r.vector.as_ref().filter(|_| Some(at) != own)?;
-            Some(similarity(to, vector))
+            Some(similarity(to(r), vector))
         };
         let mut fits: Vec<Option<f32>> = self.ranked.iter().enumerate().map(fit).collect();
         let least = fits.iter().flatten().fold(0.0, |a: f32, &b| a.max(b)) * CLOSE;
@@ -340,6 +348,27 @@ mod tests {
             ..Screen::default()
         };
         assert!(app.longlist(&restaurants, Some(&[1.0, 0.0])).rows.is_empty());
+    }
+
+    #[test]
+    fn a_swedish_company_is_compared_with_swedish_ones() {
+        let year = |currency: &str| Year {
+            end: Date::constant(2025, 12, 31),
+            known_on: Date::constant(2026, 6, 30),
+            currency: currency.into(),
+            revenue: Some(1e6),
+            ..Year::default()
+        };
+        let mut companies: Vec<Company> = (10..20)
+            .map(|i| Company::example(&format!("NO-{i}"), "43.221", vec![year("NOK")]))
+            .collect();
+        companies.push(Company::example("SE-1", "43.221", vec![year("SEK")]));
+        let mut vectors: HashMap<String, Vec<f32>> =
+            companies.iter().map(|c| (c.id.clone(), vec![1.0, 0.0])).collect();
+        // The same business in another language.
+        vectors.insert("SE-1".into(), vec![0.8, 0.6]);
+        let app = App::new(companies, vectors, &[], Date::constant(2026, 12, 31));
+        assert_eq!(app.longlist(&Screen::default(), Some(&[1.0, 0.0])).rows.len(), 11);
     }
 
     #[test]

@@ -12,8 +12,8 @@ use rusqlite::Connection;
 use scout::app::{App, Longlist};
 use scout::backtest::Report;
 use scout::rank::MEASURES;
-use scout::screen::{COUNTIES, Reading};
-use scout::{api, backtest, model, register, screen, universe, vectors};
+use scout::screen::{PLACES, Reading};
+use scout::{api, backtest, model, register, screen, sweden, universe, vectors};
 use tracing_subscriber::EnvFilter;
 
 /// Deal sourcing on public accounts: from a written thesis to a ranked, explained longlist.
@@ -34,6 +34,14 @@ enum Command {
     /// Download Norwegian limited companies and their accounts of the last three years.
     Sync {
         /// Smallest number of employees. 20 gives about 17,000 companies and takes an hour.
+        #[arg(long, default_value_t = 20)]
+        min_employees: u32,
+    },
+    /// Read Swedish limited companies and their accounts from files that you downloaded.
+    SyncSweden {
+        /// Folder with bolagsverket_bulkfil.zip, scb_bulkfil.zip and weekly files of annual reports.
+        folder: PathBuf,
+        /// Smallest number of employees in the annual report.
         #[arg(long, default_value_t = 20)]
         min_employees: u32,
     },
@@ -81,6 +89,13 @@ async fn main() -> Result<()> {
             };
             let lake = Lake::new(cli.data.join("raw"));
             let summary = ingest::sync_norway(&client, &lake, &mut store, &Mapping::bundled(), units).await?;
+            println!("{}", serde_json::to_string_pretty(&summary)?);
+        }
+        Command::SyncSweden {
+            folder,
+            min_employees,
+        } => {
+            let summary = sweden::sync(&folder, min_employees, &mut store, &mut db)?;
             println!("{}", serde_json::to_string_pretty(&summary)?);
         }
         Command::Embed => {
@@ -145,12 +160,10 @@ fn print_longlist(reading: &Reading, list: &Longlist) {
             s.sectors.iter().map(|x| x.label()).collect::<Vec<_>>().join(", ")
         );
     }
-    if !s.counties.is_empty() {
-        let names = COUNTIES
-            .iter()
-            .filter(|(id, _)| s.counties.iter().any(|c| c == id));
+    if !s.places.is_empty() {
+        let names = PLACES.iter().filter(|(id, _)| s.places.iter().any(|c| c == id));
         println!(
-            "Counties: {}",
+            "Places: {}",
             names.map(|(_, name)| *name).collect::<Vec<_>>().join(", ")
         );
     }

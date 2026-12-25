@@ -8,5 +8,6 @@ pub mod rank;
 pub mod register;
 pub mod screen;
 pub mod sector;
+pub mod sweden;
 pub mod universe;
 pub mod vectors;

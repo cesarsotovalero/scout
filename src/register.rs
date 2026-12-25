@@ -14,13 +14,13 @@ const PAGE: usize = 500;
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS profile (
-    company_id TEXT PRIMARY KEY,      -- 'NO-' and the organisation number, as in nordfilings
+    company_id TEXT PRIMARY KEY,      -- country and organisation number, as in nordfilings
     name TEXT NOT NULL,
-    industry TEXT NOT NULL,           -- SN 2025 code, such as 62.100
+    industry TEXT NOT NULL,           -- SN 2025 or SNI 2025 code, such as 62.100
     industry_name TEXT NOT NULL,
-    activity TEXT NOT NULL,           -- what the company says it does, usually in Norwegian
+    activity TEXT NOT NULL,           -- what the company says it does, usually in its own language
     municipality TEXT,
-    county TEXT,                      -- first two digits of the municipality number
+    county TEXT,                      -- number in Norway, letters in Sweden
     website TEXT,
     employees INTEGER,                -- today, not on a past day
     founded TEXT
