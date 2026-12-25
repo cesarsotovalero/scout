@@ -114,18 +114,22 @@ Its site turns programs away, so you download the files in a browser, all into o
 1. The register: [bolagsverket_bulkfil.zip](https://vardefulla-datamangder.bolagsverket.se/bolagsverket/bolagsverket_bulkfil.zip)
    (250 MB, names, purposes and addresses) and
    [scb_bulkfil.zip](https://vardefulla-datamangder.bolagsverket.se/scb/scb_bulkfil.zip) (70 MB, industries).
-2. As many [weekly files of annual reports](https://vardefulla-datamangder.bolagsverket.se/arsredovisningar/) as you like. A
-   week comes in parts, such as `51_6.zip`. That part has only companies founded since 2024, in the order of their numbers,
-   and the largest has 16 employees. The first parts of a week should have the older and larger companies.
+2. One or more [weekly files of annual reports](https://vardefulla-datamangder.bolagsverket.se/arsredovisningar/). A week
+   comes in parts. **Start with the first part of a week, such as `51_1.zip`.**
+
+The later parts can have only small companies. The one tested so far, `51_6.zip`, has only companies founded since 2024, and
+the largest has 16 employees. Scout keeps companies with 20 employees or more, so this part alone adds none. The reports are
+in the order of the organisation number, and older companies have lower numbers. So the first part should have the older and
+larger companies, but nobody has checked that yet.
 
 ```sh
 scout sync-sweden ~/Downloads/sweden   # seconds for each weekly file
 scout embed
 ```
 
-Swedish companies then appear next to the Norwegian ones, and a thesis can ask for Sweden or for one of its counties. Scout
-keeps companies with 20 employees or more. For smaller ones, add `--min-employees 5`. The [limits](#limits) say what to
-expect.
+Swedish companies then appear next to the Norwegian ones, and a thesis can ask for Sweden or for one of its counties. To see
+smaller ones too, such as those in `51_6.zip`, add `--min-employees 5` to the first command. The [limits](#limits) say what
+to expect.
 
 ## How it works
 
