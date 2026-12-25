@@ -21,6 +21,7 @@ export function CompanyView() {
   if (!data || data.id !== id) return null
   const website = webAddress(data.website)
   const name = companyName(data.name)
+  const isSwedish = data.id.startsWith('SE-')
   return (
     <>
       <title>{`${name}, Scout`}</title>
@@ -32,7 +33,10 @@ export function CompanyView() {
         {data.founded && `, founded in ${data.founded.slice(0, 4)}`}.{' '}
         {website && <a href={website} rel="noreferrer">Website</a>}
       </p>
-      <blockquote lang="no" cite={`https://virksomhet.brreg.no/nb/oppslag/enheter/${data.id.slice(3)}`}>
+      <blockquote
+        lang={isSwedish ? 'sv' : 'no'}
+        cite={isSwedish ? undefined : `https://virksomhet.brreg.no/nb/oppslag/enheter/${data.id.slice(3)}`}
+      >
         {data.activity}
       </blockquote>
       {data.ranking?.deal && <Sold deal={data.ranking.deal} />}
@@ -40,6 +44,9 @@ export function CompanyView() {
         <Accounts years={data.years} />
         {data.ranking ? <Why row={data.ranking} /> : <p>This company can't be ranked. It has no recent accounts in kroner.</p>}
       </div>
+      {isSwedish && data.ranking && (
+        <p className="note">The ranking has learned from Norwegian deals only. Nobody has tested how well it works for Swedish companies.</p>
+      )}
       {data.ranking && <Similar key={data.id} id={data.id} />}
     </>
   )

@@ -294,6 +294,13 @@ button:disabled {
   padding-block: 0.2rem;
 }
 
+.choice .country:not(:first-child) {
+  margin-top: 0.8rem;
+}
+.choice .country {
+  font-weight: 600;
+}
+
 /* The market */
 .field {
   margin: 2rem 0 0;

@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use clap::Parser;
 use scout::model::{Client, Server};
-use scout::screen::{COUNTIES, Range, read};
+use scout::screen::{PLACES, Range, read};
 use scout::sector::Sector;
 use serde::Deserialize;
 
@@ -21,7 +21,7 @@ struct Thesis {
     #[serde(default)]
     sectors: Vec<Sector>,
     #[serde(default)]
-    counties: Vec<String>,
+    places: Vec<String>,
     #[serde(default)]
     ranges: BTreeMap<String, Range>,
     #[serde(default)]
@@ -41,7 +41,7 @@ async fn reads_theses_like_a_careful_person() {
     let theses: Theses = toml::from_str(include_str!("theses.toml")).unwrap();
     let client = Client::new(Settings::parse_from(["test"]).server).unwrap();
     let total = theses.thesis.len();
-    let mut right = BTreeMap::from([("ranges", 0), ("counties", 0), ("sectors", 0), ("by hand", 0)]);
+    let mut right = BTreeMap::from([("ranges", 0), ("places", 0), ("sectors", 0), ("by hand", 0)]);
     let mut all_right = 0;
     let started = Instant::now();
     for t in &theses.thesis {
@@ -53,20 +53,20 @@ async fn reads_theses_like_a_careful_person() {
             }
         };
         let s = &reading.screen;
-        let counties: Vec<&str> = COUNTIES
+        let places: Vec<&str> = PLACES
             .iter()
-            .filter(|(id, _)| s.counties.iter().any(|c| c == id))
+            .filter(|(id, _)| s.places.iter().any(|c| c == id))
             .map(|(_, name)| *name)
             .collect();
-        let mut wanted: Vec<&str> = t.counties.iter().map(String::as_str).collect();
-        wanted.sort_by_key(|name| COUNTIES.iter().position(|(_, n)| n == name));
+        let mut wanted: Vec<&str> = t.places.iter().map(String::as_str).collect();
+        wanted.sort_by_key(|name| PLACES.iter().position(|(_, n)| n == name));
         let checks = [
             (
                 "ranges",
                 s.ranges == t.ranges,
                 format!("{:?}, dropped {:?}", s.ranges, reading.dropped),
             ),
-            ("counties", counties == wanted, format!("{counties:?}")),
+            ("places", places == wanted, format!("{places:?}")),
             (
                 "sectors",
                 t.sectors.iter().all(|x| s.sectors.contains(x)),
@@ -95,7 +95,7 @@ async fn reads_theses_like_a_careful_person() {
     for (field, count) in &right {
         println!("  {field}: {count} right");
     }
-    println!("  ranges, counties and sectors: {all_right} right");
+    println!("  ranges, places and sectors: {all_right} right");
     assert!(
         right["ranges"] * 10 >= total * 8,
         "fewer than 80% of the ranges are right"

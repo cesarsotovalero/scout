@@ -5,7 +5,7 @@
 [[thesis]]
 text = "Plumbing, heating and ventilation installers in Western Norway with sales of 50 to 500 million kroner, profitable and family-owned."
 sectors = ["building_services"]
-counties = ["Rogaland", "Vestland", "Møre og Romsdal"]
+places = ["Rogaland", "Vestland", "Møre og Romsdal"]
 ranges = { revenue = { min = 50, max = 500 }, margin = { min = 0 } }
 by_hand = 1
 
@@ -22,7 +22,7 @@ ranges = { margin = { min = 10 }, revenue = { min = 100 } }
 [[thesis]]
 text = "We want to build a Nordic group of dental clinics. Clinics in and around Oslo first, between 20 and 100 employees."
 sectors = ["health"]
-counties = ["Oslo", "Akershus"]
+places = ["Oslo", "Akershus"]
 ranges = { employees = { min = 20, max = 100 } }
 
 [[thesis]]
@@ -43,7 +43,7 @@ ranges = {}
 [[thesis]]
 text = "Founder-led bakeries and food producers in Trøndelag older than 20 years."
 sectors = ["food"]
-counties = ["Trøndelag"]
+places = ["Trøndelag"]
 ranges = { age = { min = 20 } }
 by_hand = 1
 
@@ -55,7 +55,7 @@ ranges = { asset_intensity = { max = 10 }, return_on_capital = { min = 25 } }
 [[thesis]]
 text = "Rørleggere og elektrikere i Rogaland med omsetning på 30 til 150 millioner kroner."
 sectors = ["building_services"]
-counties = ["Rogaland"]
+places = ["Rogaland"]
 ranges = { revenue = { min = 30, max = 150 } }
 
 [[thesis]]
@@ -81,13 +81,13 @@ ranges = { margin = { max = 0 }, margin_change = { max = -5 } }
 [[thesis]]
 text = "Trucking and warehousing companies in Østfold, Vestfold or Telemark with 100 to 400 million in revenue and EBITDA above 20 million."
 sectors = ["transport"]
-counties = ["Østfold", "Vestfold", "Telemark"]
+places = ["Østfold", "Vestfold", "Telemark"]
 ranges = { revenue = { min = 100, max = 400 } }
 by_hand = 1
 
 [[thesis]]
 text = "Any company in Northern Norway with more than 1,500 million kroner in sales."
-counties = ["Nordland", "Troms", "Finnmark"]
+places = ["Nordland", "Troms", "Finnmark"]
 ranges = { revenue = { min = 1500 } }
 
 [[thesis]]
@@ -108,3 +108,28 @@ text = "Fire safety and security installers with low customer concentration and 
 sectors = ["building_services"]
 ranges = { revenue = { min = 75, max = 300 } }
 by_hand = 2
+
+[[thesis]]
+text = "Swedish plumbing and ventilation companies in Skåne and Halland with 50 to 300 MSEK in sales and an EBIT margin above 5%."
+sectors = ["building_services"]
+places = ["Skåne", "Halland"]
+ranges = { revenue = { min = 50, max = 300 }, margin = { min = 5 } }
+
+[[thesis]]
+text = "Elinstallationsföretag i Stockholm med minst 30 anställda och lönsam verksamhet."
+sectors = ["building_services"]
+places = ["Stockholm"]
+ranges = { employees = { min = 30 }, margin = { min = 0 } }
+
+[[thesis]]
+text = "Dental clinics in Sweden that grew by at least 10% last year."
+sectors = ["health"]
+places = ["Sweden"]
+ranges = { growth = { min = 10 } }
+
+[[thesis]]
+text = "IT consultancies in and around Gothenburg, older than 10 years, with loyal customers."
+sectors = ["software"]
+places = ["Västra Götaland"]
+ranges = { age = { min = 10 } }
+by_hand = 1

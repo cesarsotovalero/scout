@@ -3,7 +3,7 @@ import type { About } from './api'
 
 export const AboutContext = createContext<About | null>(null)
 
-/** Measures, sectors and counties. The pages are only shown once they are there. */
+/** Measures, sectors and places. The pages are only shown once they are there. */
 export function useAbout(): About {
   return useContext(AboutContext)!
 }

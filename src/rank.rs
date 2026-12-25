@@ -97,7 +97,7 @@ pub fn snapshot(company: &Company, as_of: Date) -> Option<Snapshot> {
     let years = company.known(as_of);
     let latest = years.first()?;
     let revenue = latest.revenue.filter(|&r| r > 0.0)?;
-    if latest.currency != "NOK" || days_between(latest.end, as_of) > 2 * 366 {
+    if !["NOK", "SEK"].contains(&latest.currency.as_str()) || days_between(latest.end, as_of) > 2 * 366 {
         return None;
     }
     let share = |part: Option<f64>, whole: Option<f64>| {

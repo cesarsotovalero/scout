@@ -19,7 +19,7 @@ export interface About {
   embedded: number
   measures: Measure[]
   sectors: Named[]
-  counties: Named[]
+  places: Named[]
 }
 
 export interface Range {
@@ -30,7 +30,7 @@ export interface Range {
 export interface Screen {
   about: string
   sectors: string[]
-  counties: string[]
+  places: string[]
   ranges: Record<string, Range>
 }
 

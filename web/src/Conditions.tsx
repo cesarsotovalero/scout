@@ -1,7 +1,7 @@
 import { useAbout } from './about'
 import type { Named, Range, Screen } from './api'
 
-const UNITS = { millions: 'm NOK', percent: '%', years: 'years' }
+const UNITS = { millions: 'm kr', percent: '%', years: 'years' }
 
 /** The screen, as conditions that can be changed one by one. */
 export function Conditions({ screen, onChange }: { screen: Screen; onChange: (screen: Screen) => void }) {
@@ -36,10 +36,10 @@ export function Conditions({ screen, onChange }: { screen: Screen; onChange: (sc
         onChange={(sectors) => onChange({ ...screen, sectors })}
       />
       <Choice
-        label="County"
-        options={about.counties}
-        chosen={screen.counties}
-        onChange={(counties) => onChange({ ...screen, counties })}
+        label="Place"
+        options={about.places}
+        chosen={screen.places}
+        onChange={(places) => onChange({ ...screen, places })}
       />
       {ranges
         .filter((r) => r.id in screen.ranges)
@@ -104,7 +104,7 @@ function Choice(props: { label: string; options: Named[]; chosen: string[]; onCh
       </summary>
       <div>
         {props.options.map((o) => (
-          <label key={o.id}>
+          <label key={o.id} className={/^[A-Z]{2}$/.test(o.id) ? 'country' : undefined}>
             <input
               type="checkbox"
               checked={props.chosen.includes(o.id)}

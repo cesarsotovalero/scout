@@ -12,7 +12,7 @@ cd web && npm run lint && npm test && npm run build
 cargo run --release -- backtest                                # needs `scout sync`
 
 # These need a model server, and the second one also the companies with their vectors.
-cargo test --test theses -- --ignored --nocapture              # are 20 theses read correctly?
+cargo test --test theses -- --ignored --nocapture              # are 24 theses read correctly?
 cargo test --test businesses -- --ignored --nocapture          # are companies found by what they do?
 
 # The interface with live reload. It asks the server on port 8080.
@@ -23,10 +23,11 @@ cd web && npm run dev
 ## Terms
 
 - **Thesis**: what an investor wants to buy, in plain words.
-- **Screen**: the conditions of a thesis that can be checked: business, sectors, counties, ranges.
+- **Screen**: the conditions of a thesis that can be checked: business, sectors, places, ranges.
 - **Longlist**: the companies that meet a screen, best ranked first.
 - **As of**: the day from which the ranking looks at the world. It knows nothing later.
-- **Known on**: the day accounts became public. For Norway, the last day of the year in which they were filed.
+- **Known on**: the day accounts became public. For Norway, the last day of the year in which they were filed. For Sweden, the
+  day a report was added to a weekly file.
 - **Measure**: a number from the accounts, such as the operating margin.
 - **Input**: something the scorecard can look at: a measure or the sector.
 - **Band**: one of six ranges of a measure with the same number of companies.
@@ -40,6 +41,6 @@ cd web && npm run dev
 - Choose and fit with the deals of the learning year. The deals of the test year are for the report only.
 - A model fills in the screen and nothing else. It never picks, ranks or describes a company.
 - A limit that the thesis does not state is left out, and the page says so.
-- No personal data. No names of owners, board members or managers, in the code, the deals or the interface.
+- No personal data. No names of owners, board members or managers, in the code, the deals, the database or the interface.
 - Public data only, and each deal has a link to its public notice.
 - If a number in the docs changes, change it in the README, `docs/ranking.md` and `docs/architecture.md`.

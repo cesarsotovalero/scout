@@ -24,7 +24,7 @@
 Private equity firms search for companies that nobody has put up for sale. The search starts with a thesis, a few
 sentences about the kind of company, and ends with a longlist. Scout does this step for Norway, with the public accounts of
 every limited company with 20 employees or more. It says why each company is on the list, and it has been tested on
-companies that were really bought.
+companies that were really bought. [Swedish companies](#swedish-companies) can be added.
 
 ## From a thesis to a longlist
 
@@ -97,6 +97,7 @@ them you need only Ollama. Run it in the unpacked folder, where it finds the web
 | Command | What you get |
 | --- | --- |
 | `scout sync` | Companies and accounts from the public registers. Run it again to update |
+| `scout sync-sweden <folder>` | [Swedish companies](#swedish-companies) from files that you downloaded |
 | `scout embed` | What each company does, as vectors, for the search by business |
 | `scout thesis "…"` | The longlist in the terminal, or with `--json` for other programs |
 | `scout backtest` | The test on past deals |
@@ -104,6 +105,27 @@ them you need only Ollama. Run it in the unpacked folder, where it finds the web
 
 Any other server with the HTTP interface of OpenAI works too. Set `SCOUT_MODEL_URL`, `SCOUT_CHAT_MODEL`,
 `SCOUT_EMBEDDING_MODEL` and, if it asks for one, `SCOUT_MODEL_KEY`.
+
+### Swedish companies
+
+Bolagsverket, the Swedish companies registration office, publishes its register and the digital annual reports as open files.
+Its site turns programs away, so you download the files in a browser, all into one folder:
+
+1. The register: [bolagsverket_bulkfil.zip](https://vardefulla-datamangder.bolagsverket.se/bolagsverket/bolagsverket_bulkfil.zip)
+   (250 MB, names, purposes and addresses) and
+   [scb_bulkfil.zip](https://vardefulla-datamangder.bolagsverket.se/scb/scb_bulkfil.zip) (70 MB, industries).
+2. As many [weekly files of annual reports](https://vardefulla-datamangder.bolagsverket.se/arsredovisningar/) as you like. A
+   week comes in parts, such as `51_6.zip`. That part has only companies founded since 2024, in the order of their numbers,
+   and the largest has 16 employees. The first parts of a week should have the older and larger companies.
+
+```sh
+scout sync-sweden ~/Downloads/sweden   # seconds for each weekly file
+scout embed
+```
+
+Swedish companies then appear next to the Norwegian ones, and a thesis can ask for Sweden or for one of its counties. Scout
+keeps companies with 20 employees or more. For smaller ones, add `--min-employees 5`. The [limits](#limits) say what to
+expect.
 
 ## How it works
 
@@ -140,14 +162,19 @@ flowchart LR
 
 ## Limits
 
-- Norway only. The accounts are the totals that companies register, so there is no EBITDA and no split of revenue.
+- Norway is complete, Sweden is not. A Swedish company is there only if its annual report was filed digitally and is in a
+  weekly file that you downloaded. The import was tested on one weekly file with 654 reports.
+- The ranking has learned from Norwegian deals. Nobody has tested how well it works for Swedish companies.
+- The accounts are the totals that companies register, so there is no EBITDA and no split of revenue. A limit on revenue
+  counts in Norwegian or Swedish kronor, whichever the company uses.
 - Only today's employees, places and industries are public. A company that was larger before is judged by today.
 - Nothing about owners, and so no way to see if a company is family-owned or already owned by a fund. Scout lists such
   conditions under *Check by hand*.
 - A high rank means that similar companies were bought before. It does not mean that a company is for sale or worth its
   price.
 
-Next: Sweden, notices of new deals read automatically, and the first blind test with the deals of 2027.
+Next: Swedish deals, to test the ranking there, notices of new deals read automatically, and the first blind test with the
+deals of 2027.
 
 ## Data
 
@@ -155,10 +182,12 @@ Next: Sweden, notices of new deals read automatically, and the first blind test 
 | --- | --- | --- |
 | [Company register](https://data.brreg.no/enhetsregisteret/api/docs/index.html), Brønnøysund Register Centre | Names, industries, purposes, places, employees | [NLOD](https://data.norge.no/nlod/no) |
 | [Register of company accounts](https://data.brreg.no/regnskapsregisteret/regnskap/swagger-ui/index.html), Brønnøysund Register Centre | Yearly accounts | [NLOD](https://data.norge.no/nlod/no) |
+| [Company register and annual reports](https://vardefulla-datamangder.bolagsverket.se/arsredovisningar/), Bolagsverket | Names, purposes, places, yearly accounts and employees | Open data, reports under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Business register](https://www.scb.se/vara-tjanster/oppna-data/vardefulla-datamangder-hvd/), Statistics Sweden | Industries | Open data |
 | [Norwegian Competition Authority](https://konkurransetilsynet.no) | Facts about notified deals, collected by hand | Each deal links to its notice |
 
 Scout reads companies, not people. It leaves out sole proprietors, and never stores names of owners, board members or
-managers.
+managers. Of a Swedish annual report it keeps the numbers and not the text, because the text names people.
 
 ## Cite
 
